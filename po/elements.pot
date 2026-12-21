@@ -1,0 +1,235 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Elements package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Elements 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-26 12:01+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: data/elements.desktop:3
+msgid "Elements"
+msgstr ""
+
+#: data/elements.desktop:4
+msgid "Weather Forecast"
+msgstr ""
+
+#: data/elements.desktop:5
+msgid "View weather conditions and forecasts"
+msgstr ""
+
+#: data/elements.desktop:10
+msgid "Weather;Forecast;Temperature;Barometer;"
+msgstr ""
+
+#: src/lib/elements_about.c:58
+msgid "About Elements"
+msgstr ""
+
+#: src/lib/elements_about.c:93
+#, c-format
+msgid "Version %s"
+msgstr ""
+
+#: src/lib/elements_about.c:95
+msgid "Desktop weather for anywhere"
+msgstr ""
+
+#: src/lib/elements_about.c:102
+msgid "Forecasts from MET Norway via Enlightenment"
+msgstr ""
+
+#: src/lib/elements_request.c:59
+msgid "Could not read the weather response."
+msgstr ""
+
+#: src/lib/elements_request.c:78
+msgid "The weather service returned no usable forecast."
+msgstr ""
+
+#: src/lib/elements_request.c:83
+#, c-format
+msgid "The weather service returned HTTP %d."
+msgstr ""
+
+#: src/lib/elements_request.c:85
+#, c-format
+msgid "Could not reach the weather service."
+msgstr ""
+
+#: src/lib/elements_settings.c:245 src/lib/elements_ui.c:729
+msgid "Settings"
+msgstr ""
+
+#: src/lib/elements_settings.c:252
+msgid "Theme"
+msgstr ""
+
+#: src/lib/elements_settings.c:259
+msgid "Temperature"
+msgstr ""
+
+#: src/lib/elements_settings.c:261
+msgid "Celsius (°C)"
+msgstr ""
+
+#: src/lib/elements_settings.c:262
+msgid "Fahrenheit (°F)"
+msgstr ""
+
+#: src/lib/elements_settings.c:267
+msgid "Animate current weather"
+msgstr ""
+
+#: src/lib/elements_settings.c:279
+msgid "About"
+msgstr ""
+
+#: src/lib/elements_settings.c:284
+msgid "Done"
+msgstr ""
+
+#: src/lib/elements_theme.c:152
+msgid "Default"
+msgstr ""
+
+#: src/lib/elements_theme.c:153
+msgid "Midnight"
+msgstr ""
+
+#: src/lib/elements_theme.c:154
+msgid "Brushed Aluminium"
+msgstr ""
+
+#: src/lib/elements_theme.c:155
+msgid "Graphite"
+msgstr ""
+
+#: src/lib/elements_ui.c:72
+msgid "City, region, country, or coordinates"
+msgstr ""
+
+#: src/lib/elements_ui.c:76
+msgid "Conditions unavailable"
+msgstr ""
+
+#: src/lib/elements_ui.c:77
+msgid "Sunny"
+msgstr ""
+
+#: src/lib/elements_ui.c:78
+msgid "Partly cloudy"
+msgstr ""
+
+#: src/lib/elements_ui.c:79
+msgid "Cloudy"
+msgstr ""
+
+#: src/lib/elements_ui.c:80
+msgid "Fog"
+msgstr ""
+
+#: src/lib/elements_ui.c:81
+msgid "Rain"
+msgstr ""
+
+#: src/lib/elements_ui.c:82
+msgid "Sleet"
+msgstr ""
+
+#: src/lib/elements_ui.c:83
+msgid "Snow"
+msgstr ""
+
+#: src/lib/elements_ui.c:84
+msgid "Thunderstorms"
+msgstr ""
+
+#: src/lib/elements_ui.c:90
+msgid "Clear night"
+msgstr ""
+
+#: src/lib/elements_ui.c:230
+#, c-format
+msgid "Low %s  ·  High %s"
+msgstr ""
+
+#: src/lib/elements_ui.c:247
+msgid "Based on the available forecast samples for today"
+msgstr ""
+
+#: src/lib/elements_ui.c:296
+msgid "Forecast at %H:%M %Z"
+msgstr ""
+
+#: src/lib/elements_ui.c:322
+#, c-format
+msgid "Humidity  %s     ·     Wind  %s     ·     Pressure  %s"
+msgstr ""
+
+#: src/lib/elements_ui.c:329
+msgid "No hourly forecast available"
+msgstr ""
+
+#: src/lib/elements_ui.c:334
+msgid "No outlook available"
+msgstr ""
+
+#: src/lib/elements_ui.c:414
+msgid "Could not save this location."
+msgstr ""
+
+#: src/lib/elements_ui.c:429
+msgid "Could not start the weather request."
+msgstr ""
+
+#: src/lib/elements_ui.c:552
+msgid "No matching places"
+msgstr ""
+
+#: src/lib/elements_ui.c:679
+msgid "Could not load this theme"
+msgstr ""
+
+#: src/lib/elements_ui.c:685
+msgid "Could not save the settings"
+msgstr ""
+
+#: src/lib/elements_ui.c:742
+msgid "Find place"
+msgstr ""
+
+#: src/lib/elements_ui.c:744
+msgid "Refresh forecast"
+msgstr ""
+
+#: src/lib/elements_ui.c:779
+msgid "Next 24 hours"
+msgstr ""
+
+#: src/lib/elements_ui.c:782
+msgid "Daily outlook"
+msgstr ""
+
+#: src/lib/elements_window.c:117
+msgid "Minimize"
+msgstr ""
+
+#: src/lib/elements_window.c:118
+msgid "Maximize or restore"
+msgstr ""
+
+#: src/lib/elements_window.c:119
+msgid "Close"
+msgstr ""

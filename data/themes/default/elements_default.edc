@@ -1,0 +1,5 @@
+#define GLYPH 255 255 255 255
+#define WEATHER_TINT 255 255 255 255
+efl_version: 1 26;
+#include "../common/elements_icons.edc"
+collections { ELEMENTS_ICONS(ICON_GROUP) }

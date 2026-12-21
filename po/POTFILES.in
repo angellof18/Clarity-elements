@@ -1,0 +1,7 @@
+data/elements.desktop
+src/lib/elements_about.c
+src/lib/elements_request.c
+src/lib/elements_settings.c
+src/lib/elements_theme.c
+src/lib/elements_ui.c
+src/lib/elements_window.c

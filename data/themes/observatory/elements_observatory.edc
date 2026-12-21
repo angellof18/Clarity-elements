@@ -1,0 +1,15 @@
+#define SURFACE 16 25 39 255
+#define CHROME 25 40 60 255
+#define PANEL 25 40 60 255
+#define ALTERNATE 11 19 31 255
+#define EDGE 50 70 94 255
+#define INK 225 236 245 255
+#define MUTED 135 156 179 255
+#define ACCENT 114 219 208 255
+#define SELECTED 34 58 75 255
+#define GLYPH 225 236 245 255
+#define WEATHER_TINT 255 250 241 255
+#define CONTROL_OUTLINE 50 70 94 255
+#define CLOSE_HOVER 113 58 62 255
+#define CLOSE_PRESSED 96 44 49 255
+#include "../common/elements_theme.edc"

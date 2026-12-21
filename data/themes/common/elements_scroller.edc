@@ -1,0 +1,77 @@
+#define BAR(track_name, drag_name, thumb_name, dx, dy, pointer) \
+   part { name: drag_name; type: RECT; clip_to: track_name; scale: 1; \
+      dragable.x: dx dx 0; dragable.y: dy dy 0; dragable.confine: track_name; \
+      description { state: "default" 0.0; fixed: 1 1; min: 10 10; \
+         rel.to: track_name; rel1.relative: 0.5 0.5; rel2.relative: 0.5 0.5; \
+         color: 0 0 0 0; } \
+   } \
+   part { name: thumb_name; mouse_events: 0; clip_to: track_name; scale: 1; \
+      description { state: "default" 0.0; rel.to: drag_name; offset_scale: 1; \
+         min: 4 4; max: pointer; align: 0.5 0.5; color: EDGE; \
+         image { normal: "elements_control_shape.svg"; border: 24 24 24 24; border_scale: 1; border_scale_by: 0.25; } } \
+      description { state: "over" 0.0; inherit: "default" 0.0; color: MUTED; } \
+      description { state: "pressed" 0.0; inherit: "default" 0.0; color: ACCENT; } \
+   }
+
+#define BAR_PROGRAMS(show, hide, track, drag, thumb) \
+   program { signal: show; source: "elm"; action: STATE_SET "visible" 0.0; target: track; } \
+   program { signal: hide; source: "elm"; action: STATE_SET "default" 0.0; target: track; } \
+   program { signal: "mouse,in"; source: drag; action: STATE_SET "over" 0.0; target: thumb; } \
+   program { signal: "mouse,out"; source: drag; action: STATE_SET "default" 0.0; target: thumb; } \
+   program { signal: "mouse,down,1*"; source: drag; action: STATE_SET "pressed" 0.0; target: thumb; } \
+   program { signal: "mouse,up,1"; source: drag; action: STATE_SET "over" 0.0; target: thumb; }
+
+#define PAGE(track, drag, before, after, before_xy, after_xy)    part { name: before; type: RECT; clip_to: track;       description { state: "default" 0.0; color: 0 0 0 0;          rel1.to: track; rel2.to: drag; rel2.relative: before_xy; }    }    part { name: after; type: RECT; clip_to: track;       description { state: "default" 0.0; color: 0 0 0 0;          rel1.to: drag; rel1.relative: after_xy; rel2.to: track; }    }
+
+#define PAGE_PROGRAMS(drag, before, after, back, forward, press, release)    program { signal: "mouse,down,1*"; source: before; action: DRAG_VAL_PAGE back; target: drag; }    program { signal: "mouse,down,1*"; source: after; action: DRAG_VAL_PAGE forward; target: drag; }    program { signal: "mouse,down,*"; source: drag; action: SIGNAL_EMIT press "elm"; }    program { signal: "mouse,up,*"; source: drag; action: SIGNAL_EMIT release "elm"; }
+
+group { name: "elm/scroller/base/default";
+   alias: "elm/genlist/base/default";
+   alias: "elm/scroller/base/popup/default";
+   alias: "elm/scroller/base/popup/transparent";
+   alias: "elm/scroller/base/no_inset_shadow";
+   data.item: "focus_highlight" "on";
+   parts {
+      part { name: "viewport"; type: RECT; mouse_events: 0;
+         description { state: "default" 0.0;
+            rel2.to_x: "track.vertical"; rel2.to_y: "track.horizontal";
+            rel2.relative: 0 0; rel2.offset: -1 -1; }
+      }
+      part { name: "elm.swallow.background"; type: SWALLOW; clip_to: "viewport";
+         description { state: "default" 0.0; rel.to: "viewport"; }
+      }
+      part { name: "elm.swallow.content"; type: SWALLOW; clip_to: "viewport";
+         description { state: "default" 0.0; rel.to: "viewport"; }
+      }
+      part { name: "elm.swallow.overlay"; type: SWALLOW; clip_to: "viewport";
+         description { state: "default" 0.0; rel.to: "viewport"; }
+      }
+      part { name: "track.vertical"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; visible: 0;
+            rel1.relative: 1 0; rel2.to_y: "track.horizontal"; rel2.relative: 1 0; }
+         description { state: "visible" 0.0; inherit: "default" 0.0; visible: 1;
+            offset_scale: 1; rel1.offset: -9 0; rel2.offset: -1 -1; color: ALTERNATE; }
+      }
+      part { name: "track.horizontal"; type: RECT; mouse_events: 0; scale: 1;
+         description { state: "default" 0.0; visible: 0;
+            rel1.relative: 0 1; rel2.to_x: "track.vertical"; rel2.relative: 0 1; }
+         description { state: "visible" 0.0; inherit: "default" 0.0; visible: 1;
+            offset_scale: 1; rel1.offset: 0 -9; rel2.offset: -1 -1; color: ALTERNATE; }
+      }
+      PAGE("track.vertical", "elm.dragable.vbar", "page.up", "page.down", 1 0, 0 1)
+      PAGE("track.horizontal", "elm.dragable.hbar", "page.left", "page.right", 0 1, 1 0)
+      BAR("track.vertical", "elm.dragable.vbar", "thumb.vertical", 0, 1, 4 99999)
+      BAR("track.horizontal", "elm.dragable.hbar", "thumb.horizontal", 1, 0, 99999 4)
+   }
+   programs {
+      BAR_PROGRAMS("elm,action,show,vbar", "elm,action,hide,vbar",
+                   "track.vertical", "elm.dragable.vbar", "thumb.vertical")
+      BAR_PROGRAMS("elm,action,show,hbar", "elm,action,hide,hbar",
+                   "track.horizontal", "elm.dragable.hbar", "thumb.horizontal")
+      PAGE_PROGRAMS("elm.dragable.vbar", "page.up", "page.down", 0 -1, 0 1,
+                    "elm,vbar,press", "elm,vbar,unpress")
+      PAGE_PROGRAMS("elm.dragable.hbar", "page.left", "page.right", -1 0, 1 0,
+                    "elm,hbar,press", "elm,hbar,unpress")
+      program { signal: "load"; source: ""; action: SIGNAL_EMIT "reload" "elm"; }
+   }
+}

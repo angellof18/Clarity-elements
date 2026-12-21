@@ -1,0 +1,34 @@
+#define ELEMENTS_ICONS(X) \
+   X("elements/icon/app", "elements.svg", WEATHER_TINT) \
+   X("elements/icon/clear", "elements_clear.svg", WEATHER_TINT) \
+   X("elements/icon/clear_night", "elements_clear_night.svg", WEATHER_TINT) \
+   X("elements/icon/partly_cloudy", "elements_partly_cloudy.svg", WEATHER_TINT) \
+   X("elements/icon/partly_cloudy_night", "elements_partly_cloudy_night.svg", WEATHER_TINT) \
+   X("elements/icon/cloudy", "elements_cloudy.svg", WEATHER_TINT) \
+   X("elements/icon/cloudy_night", "elements_cloudy_night.svg", WEATHER_TINT) \
+   X("elements/icon/fog", "elements_fog.svg", WEATHER_TINT) \
+   X("elements/icon/fog_night", "elements_fog_night.svg", WEATHER_TINT) \
+   X("elements/icon/rain", "elements_rain.svg", WEATHER_TINT) \
+   X("elements/icon/rain_night", "elements_rain_night.svg", WEATHER_TINT) \
+   X("elements/icon/sleet", "elements_sleet.svg", WEATHER_TINT) \
+   X("elements/icon/sleet_night", "elements_sleet_night.svg", WEATHER_TINT) \
+   X("elements/icon/snow", "elements_snow.svg", WEATHER_TINT) \
+   X("elements/icon/snow_night", "elements_snow_night.svg", WEATHER_TINT) \
+   X("elements/icon/thunder", "elements_thunder.svg", WEATHER_TINT) \
+   X("elements/icon/thunder_night", "elements_thunder_night.svg", WEATHER_TINT) \
+   X("elements/icon/unknown", "elements_unknown.svg", WEATHER_TINT) \
+   X("elements/icon/menu", "elements_menu.svg", GLYPH) \
+   X("elements/icon/search", "elements_search.svg", GLYPH) \
+   X("elements/icon/refresh", "elements_refresh.svg", GLYPH) \
+   X("elements/icon/close", "elements_close.svg", GLYPH) \
+   X("elements/icon/minimize", "elements_minimize.svg", GLYPH) \
+   X("elements/icon/maximize", "elements_maximize.svg", GLYPH)
+
+#define ICON_IMAGE(group_name, image_file, tint) image: image_file COMP;
+images { ELEMENTS_ICONS(ICON_IMAGE) }
+
+#define ICON_GROUP(group_name, image_file, tint) \
+   group { name: group_name; \
+      parts { part { name: "glyph"; mouse_events: 0; \
+         description { state: "default" 0.0; image.normal: image_file; fill.smooth: 1; \
+            aspect: 1 1; aspect_preference: BOTH; color: tint; } } } }

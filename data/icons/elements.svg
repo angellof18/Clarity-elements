@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Elements barometer</title>
+  <defs>
+    <linearGradient id="case" x2="0" y2="1">
+      <stop stop-color="#47545d"/><stop offset="1" stop-color="#151e29"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".7" y2="1">
+      <stop stop-color="#f4dfb6"/><stop offset=".42" stop-color="#b89b69"/>
+      <stop offset=".67" stop-color="#786346"/><stop offset="1" stop-color="#c5a97a"/>
+    </linearGradient>
+    <linearGradient id="dial" x2="0" y2="1">
+      <stop stop-color="#faf1da"/><stop offset="1" stop-color="#d8c6a1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="128" cy="134" r="116" fill="#0b141d" opacity=".72"/>
+  <circle cx="128" cy="126" r="116" fill="url(#case)" stroke="#121b22" stroke-width="3"/>
+  <circle cx="128" cy="126" r="106" fill="url(#brass)" stroke="#69737a" stroke-width="2"/>
+  <circle cx="128" cy="126" r="96" fill="#66543a" stroke="#e0c698" stroke-width="2"/>
+  <circle cx="128" cy="126" r="91" fill="url(#dial)"/>
+  <path d="M69 175a76 76 0 0 1 118 0" fill="none" stroke="#74624a" stroke-opacity=".4" stroke-width="1.5"
+        transform="rotate(180 128 128)"/>
+  <g fill="none" stroke="#4c4a42" stroke-width="2.7" stroke-linecap="round">
+    <path d="M128 49v13" transform="rotate(-135 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-126 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-117 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-108 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-99 128 128)"/>
+    <path d="M128 49v13" transform="rotate(-90 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-81 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-72 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-63 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-54 128 128)"/>
+    <path d="M128 49v13" transform="rotate(-45 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-36 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-27 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-18 128 128)"/>
+    <path d="M128 49v6" transform="rotate(-9 128 128)"/>
+    <path d="M128 49v13" transform="rotate(0 128 128)"/>
+    <path d="M128 49v6" transform="rotate(9 128 128)"/>
+    <path d="M128 49v6" transform="rotate(18 128 128)"/>
+    <path d="M128 49v6" transform="rotate(27 128 128)"/>
+    <path d="M128 49v6" transform="rotate(36 128 128)"/>
+    <path d="M128 49v13" transform="rotate(45 128 128)"/>
+    <path d="M128 49v6" transform="rotate(54 128 128)"/>
+    <path d="M128 49v6" transform="rotate(63 128 128)"/>
+    <path d="M128 49v6" transform="rotate(72 128 128)"/>
+    <path d="M128 49v6" transform="rotate(81 128 128)"/>
+    <path d="M128 49v13" transform="rotate(90 128 128)"/>
+    <path d="M128 49v6" transform="rotate(99 128 128)"/>
+    <path d="M128 49v6" transform="rotate(108 128 128)"/>
+    <path d="M128 49v6" transform="rotate(117 128 128)"/>
+    <path d="M128 49v6" transform="rotate(126 128 128)"/>
+    <path d="M128 49v13" transform="rotate(135 128 128)"/>
+  </g>
+  <circle cx="128" cy="135" r="30" fill="#27343f" stroke="#9d825c" stroke-width="3"/>
+  <path d="M105 137h44m-36 12 30-25m-21 28 17-30" fill="none" stroke="#967f5d" stroke-width="3"/>
+  <circle cx="128" cy="135" r="12" fill="none" stroke="#dac094" stroke-width="2.5"/>
+  <path d="m117 147 7-16 48-47-37 58-11 12z" fill="#315c62" stroke="#edf0d9" stroke-width="1.5"/>
+  <circle cx="128" cy="135" r="5" fill="#e2c58d" stroke="#564932" stroke-width="1.5"/>
+  <path d="M109 185h38" stroke="#8b7658" stroke-width="2" stroke-linecap="round"/>
+  <path d="M120 194h16" stroke="#8b7658" stroke-width="2" stroke-linecap="round"/>
+</svg>

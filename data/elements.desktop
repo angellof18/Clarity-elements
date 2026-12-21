@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Elements
+GenericName=Weather Forecast
+Comment=View weather conditions and forecasts
+Exec=elements
+Icon=elements
+Terminal=false
+Categories=Utility;
+Keywords=Weather;Forecast;Temperature;Barometer;
+StartupNotify=true
