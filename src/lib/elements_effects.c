@@ -7,9 +7,9 @@
 #define ELEMENTS_EFFECT_DROPS 82
 #define ELEMENTS_EFFECT_CLOUDS 5
 #define ELEMENTS_EFFECT_BOLTS 7
-#define ELEMENTS_CLOUD_WIDTH 72
-#define ELEMENTS_CLOUD_HEIGHT 24
-#define ELEMENTS_DISC_SIZE 40
+#define ELEMENTS_CLOUD_WIDTH 288
+#define ELEMENTS_CLOUD_HEIGHT 96
+#define ELEMENTS_DISC_SIZE 256
 
 typedef struct
 {
@@ -62,6 +62,7 @@ _sprite_add(Elements_Effects *effects, const uint32_t *pixels, int width, int he
 
    evas_object_image_size_set(sprite, width, height);
    evas_object_image_alpha_set(sprite, EINA_TRUE);
+   evas_object_image_smooth_scale_set(sprite, EINA_TRUE);
    evas_object_image_data_copy_set(sprite, (void *) pixels);
    evas_object_smart_member_add(sprite, effects->overlay);
    evas_object_pass_events_set(sprite, EINA_TRUE);
@@ -102,33 +103,47 @@ _clouds_add(Elements_Effects *effects, bool fog)
      effects->clouds[i] = _sprite_add(effects, pixels, ELEMENTS_CLOUD_WIDTH, ELEMENTS_CLOUD_HEIGHT);
 }
 
+static double
+_unit(double value)
+{
+   return value < 0 ? 0 : value > 1 ? 1 : value;
+}
+
+/* Drawn at 256x256 with anti-aliased edges: the sprite is scaled up to a few hundred pixels,
+ * so a 40x40 bitmap showed visible steps. The shape and opacity are the same as before. */
 static void
 _disc_add(Elements_Effects *effects)
 {
-   uint32_t pixels[ELEMENTS_DISC_SIZE * ELEMENTS_DISC_SIZE];
+   uint32_t *pixels = malloc(sizeof(uint32_t) * ELEMENTS_DISC_SIZE * ELEMENTS_DISC_SIZE);
+   double k = ELEMENTS_DISC_SIZE / 40.0;
 
+   if (!pixels) return;
    for (int y = 0; y < ELEMENTS_DISC_SIZE; y++)
      for (int x = 0; x < ELEMENTS_DISC_SIZE; x++)
        {
           double dx = x + 0.5 - ELEMENTS_DISC_SIZE / 2.0;
           double dy = y + 0.5 - ELEMENTS_DISC_SIZE / 2.0;
           double radius = hypot(dx, dy);
-          int opacity = 0;
+          double opacity;
 
           if (effects->night)
             {
-               if (radius < 13 && hypot(dx - 6, dy + 4) > 12)
-                 opacity = 225;
-               pixels[y * ELEMENTS_DISC_SIZE + x] = _pixel_get(204, 216, 255, opacity);
+               opacity = 225 * _unit(13 * k - radius + 0.5) *
+                         _unit(hypot(dx - 6 * k, dy + 4 * k) - 12 * k + 0.5);
+               pixels[y * ELEMENTS_DISC_SIZE + x] = _pixel_get(204, 216, 255, (int) opacity);
             }
           else
             {
-               if (radius < 19)
-                 opacity = radius < 10 ? 225 : (int) ((19 - radius) * 12);
-               pixels[y * ELEMENTS_DISC_SIZE + x] = _pixel_get(255, 209, 118, opacity);
+               double core = _unit((10 * k - radius) / k + 0.5);
+               double halo = (19 * k - radius) / k * 12;
+
+               halo = halo < 0 ? 0 : halo > 255 ? 255 : halo;
+               opacity = core * 225 + (1 - core) * halo;
+               pixels[y * ELEMENTS_DISC_SIZE + x] = _pixel_get(255, 209, 118, (int) opacity);
             }
        }
    effects->disc = _sprite_add(effects, pixels, ELEMENTS_DISC_SIZE, ELEMENTS_DISC_SIZE);
+   free(pixels);
 }
 
 static void
