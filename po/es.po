@@ -1,0 +1,184 @@
+# Spanish translation for Elements.
+# This file is distributed under the same license as the Elements package.
+msgid ""
+msgstr ""
+"Project-Id-Version: elements\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "City, region, country, or coordinates"
+msgstr "Ciudad, región, país o coordenadas"
+
+msgid "Conditions unavailable"
+msgstr "Condiciones no disponibles"
+
+msgid "Sunny"
+msgstr "Soleado"
+
+msgid "Partly cloudy"
+msgstr "Parcialmente nublado"
+
+msgid "Cloudy"
+msgstr "Nublado"
+
+msgid "Fog"
+msgstr "Niebla"
+
+msgid "Rain"
+msgstr "Lluvia"
+
+msgid "Sleet"
+msgstr "Aguanieve"
+
+msgid "Snow"
+msgstr "Nieve"
+
+msgid "Thunderstorms"
+msgstr "Tormentas eléctricas"
+
+msgid "Clear night"
+msgstr "Noche despejada"
+
+#, c-format
+msgid "Low %s  ·  High %s"
+msgstr "Mín. %s  ·  Máx. %s"
+
+msgid "Based on the available forecast samples for today"
+msgstr "Basado en las muestras de pronóstico disponibles para hoy"
+
+msgid "Forecast at %H:%M %Z"
+msgstr "Pronóstico a las %H:%M %Z"
+
+#, c-format
+msgid "Humidity  %s     ·     Wind  %s     ·     Pressure  %s"
+msgstr "Humedad  %s     ·     Viento  %s     ·     Presión  %s"
+
+msgid "No hourly forecast available"
+msgstr "No hay pronóstico por horas disponible"
+
+msgid "No outlook available"
+msgstr "No hay pronóstico diario disponible"
+
+msgid "Could not save this location."
+msgstr "No se pudo guardar esta ubicación."
+
+msgid "Could not start the weather request."
+msgstr "No se pudo iniciar la consulta del clima."
+
+msgid "No matching places"
+msgstr "No hay lugares que coincidan"
+
+msgid "Could not load this theme"
+msgstr "No se pudo cargar este tema"
+
+msgid "Could not save the settings"
+msgstr "No se pudo guardar la configuración"
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Find place"
+msgstr "Buscar lugar"
+
+msgid "Refresh forecast"
+msgstr "Actualizar pronóstico"
+
+msgid "Next 24 hours"
+msgstr "Próximas 24 horas"
+
+msgid "Daily outlook"
+msgstr "Pronóstico diario"
+
+msgid "Could not read the weather response."
+msgstr "No se pudo leer la respuesta del servicio del clima."
+
+msgid "The weather service returned no usable forecast."
+msgstr "El servicio del clima no devolvió un pronóstico utilizable."
+
+#, c-format
+msgid "The weather service returned HTTP %d."
+msgstr "El servicio del clima devolvió HTTP %d."
+
+msgid "Could not reach the weather service."
+msgstr "No se pudo conectar con el servicio del clima."
+
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgid "Maximize or restore"
+msgstr "Maximizar o restaurar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Celsius (°C)"
+msgstr "Celsius (°C)"
+
+msgid "Fahrenheit (°F)"
+msgstr "Fahrenheit (°F)"
+
+msgid "Animate current weather"
+msgstr "Animar el clima actual"
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Default Elementary"
+msgstr "Elementary predeterminado"
+
+msgid "Midnight"
+msgstr "Medianoche"
+
+msgid "Atelier"
+msgstr "Atelier"
+
+msgid "Crazy Lab"
+msgstr "Laboratorio loco"
+
+msgid "Observatory"
+msgstr "Observatorio"
+
+msgid "Clarity"
+msgstr "Clarity"
+
+msgid "About Elements"
+msgstr "Acerca de Elements"
+
+#, c-format
+msgid "Version %s"
+msgstr "Versión %s"
+
+msgid "Desktop weather for anywhere"
+msgstr "El clima en tu escritorio, de cualquier lugar"
+
+msgid "Forecasts from MET Norway via Enlightenment"
+msgstr "Pronósticos de MET Norway a través de Enlightenment"
+
+msgid "Elements"
+msgstr "Elements"
+
+msgid "Weather Forecast"
+msgstr "Pronóstico del tiempo"
+
+msgid "View weather conditions and forecasts"
+msgstr "Consulta las condiciones y el pronóstico del clima"
+
+msgid "Weather;Forecast;Temperature;Barometer;"
+msgstr "Clima;Tiempo;Pronóstico;Temperatura;Barómetro;"
+
