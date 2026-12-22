@@ -326,6 +326,8 @@ _clarity_colors_set(const Elements_Theme_View *view)
                         255, 255, 255, 255, 255, 255, 255, 255);
    edje_color_class_set("elements.card.title", rgb[2][0], rgb[2][1], rgb[2][2], 255,
                         255, 255, 255, 255, 255, 255, 255, 255);
+   edje_color_class_set("elements.glyph", rgb[1][0], rgb[1][1], rgb[1][2], 255,
+                        255, 255, 255, 255, 255, 255, 255, 255);
    edje_color_class_apply();
 }
 
@@ -335,6 +337,7 @@ _clarity_colors_clear(void)
    edje_color_class_del("elements.card");
    edje_color_class_del("elements.card.line");
    edje_color_class_del("elements.card.title");
+   edje_color_class_del("elements.glyph");
    edje_color_class_apply();
 }
 
@@ -397,7 +400,18 @@ elements_theme_archive_icon_set(Evas_Object *image, const char *name, const char
 void
 elements_theme_icon_set(const Elements_Theme_View *view, Evas_Object *image, const char *name)
 {
-   elements_theme_archive_icon_set(image, name, view ? view->path : "");
+   static char clarity_path[4096];
+   const char *path = view ? view->path : "";
+
+   /* Clarity is native (no archive of its own in view->path) but has its own icons: the glyphs
+    * take the desktop foreground colour. */
+   if (view && view->theme == ELEMENTS_THEME_CLARITY)
+     {
+        if (!*clarity_path && !_archive_get(ELEMENTS_THEME_CLARITY, clarity_path, sizeof(clarity_path)))
+          clarity_path[0] = '\0';
+        path = clarity_path;
+     }
+   elements_theme_archive_icon_set(image, name, path);
 }
 
 void

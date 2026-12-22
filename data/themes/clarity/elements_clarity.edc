@@ -1,5 +1,32 @@
 #define GLYPH 255 255 255 255
 #define WEATHER_TINT 255 255 255 255
+/* Clarity: weather icons as in Default; the toolbar glyphs are white shapes tinted with the
+ * colour class elements.glyph, which the application sets to the desktop :fg colour. */
+#define CLARITY_WEATHER_ICONS(X) \
+   X("elements/icon/app", "elements.svg", WEATHER_TINT) \
+   X("elements/icon/clear", "elements_clear.svg", WEATHER_TINT) \
+   X("elements/icon/clear_night", "elements_clear_night.svg", WEATHER_TINT) \
+   X("elements/icon/partly_cloudy", "elements_partly_cloudy.svg", WEATHER_TINT) \
+   X("elements/icon/partly_cloudy_night", "elements_partly_cloudy_night.svg", WEATHER_TINT) \
+   X("elements/icon/cloudy", "elements_cloudy.svg", WEATHER_TINT) \
+   X("elements/icon/cloudy_night", "elements_cloudy_night.svg", WEATHER_TINT) \
+   X("elements/icon/fog", "elements_fog.svg", WEATHER_TINT) \
+   X("elements/icon/fog_night", "elements_fog_night.svg", WEATHER_TINT) \
+   X("elements/icon/rain", "elements_rain.svg", WEATHER_TINT) \
+   X("elements/icon/rain_night", "elements_rain_night.svg", WEATHER_TINT) \
+   X("elements/icon/sleet", "elements_sleet.svg", WEATHER_TINT) \
+   X("elements/icon/sleet_night", "elements_sleet_night.svg", WEATHER_TINT) \
+   X("elements/icon/snow", "elements_snow.svg", WEATHER_TINT) \
+   X("elements/icon/snow_night", "elements_snow_night.svg", WEATHER_TINT) \
+   X("elements/icon/thunder", "elements_thunder.svg", WEATHER_TINT) \
+   X("elements/icon/thunder_night", "elements_thunder_night.svg", WEATHER_TINT) \
+   X("elements/icon/unknown", "elements_unknown.svg", WEATHER_TINT)
+#define CLARITY_GLYPH(group_name, image_file) \
+   group { name: group_name; \
+      parts { part { name: "glyph"; mouse_events: 0; \
+         description { state: "default" 0.0; image.normal: image_file; fill.smooth: 1; \
+            aspect: 1 1; aspect_preference: BOTH; \
+            color: 255 255 255 255; color_class: "elements.glyph"; } } } }
 efl_version: 1 26;
 #include "../common/elements_icons.edc"
 
@@ -9,10 +36,22 @@ efl_version: 1 26;
 images {
    image: "elements_card.svg" COMP;
    image: "elements_card_line.svg" COMP;
+   image: "elements_glyph_menu.svg" COMP;
+   image: "elements_glyph_search.svg" COMP;
+   image: "elements_glyph_refresh.svg" COMP;
+   image: "elements_glyph_close.svg" COMP;
+   image: "elements_glyph_minimize.svg" COMP;
+   image: "elements_glyph_maximize.svg" COMP;
 }
 
 collections {
-   ELEMENTS_ICONS(ICON_GROUP)
+   CLARITY_WEATHER_ICONS(ICON_GROUP)
+   CLARITY_GLYPH("elements/icon/menu", "elements_glyph_menu.svg")
+   CLARITY_GLYPH("elements/icon/search", "elements_glyph_search.svg")
+   CLARITY_GLYPH("elements/icon/refresh", "elements_glyph_refresh.svg")
+   CLARITY_GLYPH("elements/icon/close", "elements_glyph_close.svg")
+   CLARITY_GLYPH("elements/icon/minimize", "elements_glyph_minimize.svg")
+   CLARITY_GLYPH("elements/icon/maximize", "elements_glyph_maximize.svg")
    group { name: "elements/card";
       parts {
          part { name: "panel"; type: IMAGE; mouse_events: 0; scale: 1;
@@ -66,7 +105,7 @@ collections {
             description { state: "default" 0.0; visible: 0; offset_scale: 1;
                color: 255 255 255 255; color_class: "elements.card.title";
                rel1.offset: 16 9; rel2 { relative: 1 0; offset: -16 31; }
-               text { text: ""; font: "Sans:style=Bold"; size: 11; align: 0 0.5; ellipsis: 1.0; }
+               text { text: ""; font: "Roboto:style=Bold"; size: 11; align: 0 0.5; ellipsis: 1.0; }
             }
             description { state: "on" 0.0; inherit: "default" 0.0; visible: 1; }
          }

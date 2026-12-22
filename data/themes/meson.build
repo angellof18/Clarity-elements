@@ -8,6 +8,12 @@ foreach theme : ['default', 'observatory', 'midnight', 'atelier', 'crazy_lab', '
   assets = elements_icon_assets
   if theme == 'clarity'
     assets += files(theme / 'elements_card.svg', theme / 'elements_card_line.svg')
+    assets += files(theme / 'elements_glyph_menu.svg')
+    assets += files(theme / 'elements_glyph_search.svg')
+    assets += files(theme / 'elements_glyph_refresh.svg')
+    assets += files(theme / 'elements_glyph_close.svg')
+    assets += files(theme / 'elements_glyph_minimize.svg')
+    assets += files(theme / 'elements_glyph_maximize.svg')
   elif theme != 'default'
     assets += elements_chrome_assets
     foreach piece : ['chassis'] + elements_weather_icons

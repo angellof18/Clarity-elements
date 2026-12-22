@@ -49,7 +49,8 @@ typedef struct
    Evas_Object *results_list;
    Evas_Object *clock;
    Evas_Object *dashboard_body;
-   Evas_Object *forecast_body;
+   Evas_Object *hourly_card;
+   Evas_Object *daily_card;
    Evas_Object *spinner;
    Evas_Object *today_range;
    Evas_Object *hourly;
@@ -83,6 +84,10 @@ typedef struct
    Elements_Place results[ELEMENTS_PLACES_LIMIT];
    bool save_failed;
    bool window_size_dirty;
+   bool wide;
+   bool body_shown;
+   bool status_shown;
+   int arranged;
 } Elements_Ui;
 
 static Elements_Ui ui;
@@ -281,8 +286,8 @@ _card_mode(void)
    return ui.preferences.theme == ELEMENTS_THEME_CLARITY;
 }
 
-/* Packs a card (or, if the theme file lacks it, a plain box) into parent; the widgets of the
- * section go into *inner. Returns the packed object. */
+/* Creates a card (or, if the theme file lacks it, a plain box) as a child of parent; the widgets
+ * of the section go into *inner. Returns the object; _dashboard_arrange() places it. */
 static Evas_Object *
 _card_new(Evas_Object *parent, const char *title, Evas_Object **inner)
 {
@@ -292,7 +297,7 @@ _card_new(Evas_Object *parent, const char *title, Evas_Object **inner)
    if (!card)
      {
         box = _box_add(parent, EINA_FALSE, 7);
-        _pack(parent, box);
+        evas_object_show(box);
         *inner = box;
         return box;
      }
@@ -300,7 +305,6 @@ _card_new(Evas_Object *parent, const char *title, Evas_Object **inner)
    elm_object_part_content_set(card, "elements.content", box);
    if (title) elm_object_part_text_set(card, "elements.title", title);
    evas_object_show(box);
-   _pack(parent, card);
    if (ui.card_count < EINA_C_ARRAY_LENGTH(ui.cards)) ui.cards[ui.card_count++] = card;
    *inner = box;
    return card;
@@ -337,6 +341,55 @@ _outlook_swap(Evas_Object *out, Evas_Object *in)
      }
 }
 
+/* Dashboard layout. Narrow window: one column. Wide window (Clarity cards only): the current
+ * conditions and the daily outlook side by side, the hourly strip across the bottom. Hidden
+ * children keep their cell, so everything is unpacked and packed again when the layout changes. */
+static void
+_table_put(Evas_Object *table, Evas_Object *object, int column, int row, int span)
+{
+   elm_table_pack(table, object, column, row, span, 1);
+   evas_object_show(object);
+}
+
+static void
+_dashboard_arrange(void)
+{
+   Evas_Object *table = ui.dashboard_body;
+   Evas_Object *all[4];
+   bool wide = ui.wide && _card_mode();
+   int key = 1 + (wide ? 2 : 0) + (ui.body_shown ? 4 : 0) + (ui.status_shown ? 8 : 0);
+   int last = 0;
+
+   if (!table || !ui.now_slot || !ui.hourly_card || !ui.daily_card || !ui.status ||
+       key == ui.arranged) return;
+   ui.arranged = key;
+   all[0] = ui.now_slot;
+   all[1] = ui.hourly_card;
+   all[2] = ui.daily_card;
+   all[3] = ui.status;
+   elm_table_clear(table, EINA_FALSE);
+   for (size_t i = 0; i < EINA_C_ARRAY_LENGTH(all); i++) evas_object_hide(all[i]);
+   evas_object_size_hint_align_set(ui.now_slot, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.0);
+   evas_object_size_hint_align_set(ui.daily_card, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.0);
+   _table_put(table, ui.now_slot, 0, 0, 1);
+   if (ui.body_shown)
+     {
+        if (wide)
+          {
+             _table_put(table, ui.daily_card, 1, 0, 1);
+             _table_put(table, ui.hourly_card, 0, 1, 2);
+             last = 1;
+          }
+        else
+          {
+             _table_put(table, ui.hourly_card, 0, 1, 1);
+             _table_put(table, ui.daily_card, 0, 2, 1);
+             last = 2;
+          }
+     }
+   if (ui.status_shown) _table_put(table, ui.status, 0, last + 1, wide && ui.body_shown ? 2 : 1);
+}
+
 static void
 _style_sync(void)
 {
@@ -365,6 +418,7 @@ _style_sync(void)
      }
    if (cards) _outlook_swap(ui.outlook_scroll, ui.outlook_table);
    else _outlook_swap(ui.outlook_table, ui.outlook_scroll);
+   _dashboard_arrange();
 }
 
 static void
@@ -490,11 +544,8 @@ _forecast_show(const Elements_Forecast *forecast)
         elm_box_pack_after(ui.now_box, ui.forecast_now, ui.clock);
         evas_object_show(ui.forecast_now);
      }
-   if (!evas_object_visible_get(ui.forecast_body))
-     {
-        elm_box_pack_after(ui.dashboard_body, ui.forecast_body, ui.now_slot);
-        evas_object_show(ui.forecast_body);
-     }
+   ui.body_shown = true;
+   _dashboard_arrange();
    elements_theme_icon_set(ui.theme_view, ui.current.icon,
                           forecast->current.night ? style->night_icon : style->icon);
    _temperature_text_get(temperature, sizeof(temperature), forecast->current.temperature);
@@ -542,11 +593,8 @@ _forecast_clear(void)
 {
    ui.have_forecast = false;
    _effects_update();
-   if (evas_object_visible_get(ui.forecast_body))
-     {
-        elm_box_unpack(ui.dashboard_body, ui.forecast_body);
-        evas_object_hide(ui.forecast_body);
-     }
+   ui.body_shown = false;
+   _dashboard_arrange();
    if (evas_object_visible_get(ui.forecast_now))
      {
         elm_box_unpack(ui.now_box, ui.forecast_now);
@@ -584,13 +632,8 @@ static void
 _status_set(const char *message)
 {
    _label_set(ui.status, message, false);
-   if (*message && !evas_object_visible_get(ui.status))
-     _pack(ui.dashboard_body, ui.status);
-   else if (!*message && evas_object_visible_get(ui.status))
-     {
-        elm_box_unpack(ui.dashboard_body, ui.status);
-        evas_object_hide(ui.status);
-     }
+   ui.status_shown = *message != '\0';
+   _dashboard_arrange();
 }
 
 static void
@@ -837,6 +880,7 @@ _results_add(Evas_Object *box)
    ui.results_list = elm_genlist_add(ui.results_panel);
    elm_genlist_mode_set(ui.results_list, ELM_LIST_COMPRESS);
    elm_scroller_policy_set(ui.results_list, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
+   elm_scroller_bounce_set(ui.results_list, EINA_FALSE, EINA_FALSE);
    evas_object_size_hint_align_set(ui.results_list, EVAS_HINT_FILL, EVAS_HINT_FILL);
    evas_object_size_hint_weight_set(ui.results_list, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
    evas_object_event_callback_add(ui.results_list, EVAS_CALLBACK_KEY_DOWN, _search_key, NULL);
@@ -920,10 +964,27 @@ _window_size_record(Evas_Object *win)
    ui.window_size_dirty = true;
 }
 
+/* Windows at least this wide (in unscaled pixels) get the two-column dashboard. */
+#define ELEMENTS_WIDE_WIDTH 900
+
+static void
+_wide_update(Evas_Object *win)
+{
+   Evas_Coord width;
+   bool wide;
+
+   evas_object_geometry_get(win, NULL, NULL, &width, NULL);
+   wide = width >= (Evas_Coord) (ELEMENTS_WIDE_WIDTH * elm_config_scale_get());
+   if (wide == ui.wide) return;
+   ui.wide = wide;
+   _dashboard_arrange();
+}
+
 static void
 _window_resized(void *data EINA_UNUSED, Evas *canvas EINA_UNUSED, Evas_Object *win,
                 void *event EINA_UNUSED)
 {
+   _wide_update(win);
    _window_size_record(win);
 }
 
@@ -1001,10 +1062,13 @@ elements_ui_show(void)
    elm_scroller_policy_set(scroll, ELM_SCROLLER_POLICY_OFF, ELM_SCROLLER_POLICY_AUTO);
    elm_scroller_content_min_limit(scroll, EINA_TRUE, EINA_FALSE);
    elm_scroller_movement_block_set(scroll, ELM_SCROLLER_MOVEMENT_BLOCK_HORIZONTAL);
+   elm_scroller_bounce_set(scroll, EINA_FALSE, EINA_FALSE);
    evas_object_size_hint_weight_set(scroll, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
    evas_object_size_hint_align_set(scroll, EVAS_HINT_FILL, EVAS_HINT_FILL);
-   ui.dashboard_body = layout = _box_add(scroll, EINA_FALSE, 7);
-   elm_box_align_set(layout, 0.5, 0.0);
+   ui.dashboard_body = layout = elm_table_add(scroll);
+   elm_table_padding_set(layout, 7, 7);
+   evas_object_size_hint_weight_set(layout, EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_align_set(layout, EVAS_HINT_FILL, 0.0);
    elm_object_content_set(scroll, layout);
    evas_object_show(layout);
    elm_table_pack(dashboard, scroll, 0, 0, 1, 1);
@@ -1022,13 +1086,12 @@ elements_ui_show(void)
    ui.status = elm_label_add(layout);
    ui.forecast_now = _box_add(ui.now_box, EINA_FALSE, 7);
    _current_add(ui.forecast_now);
-   ui.forecast_body = _box_add(layout, EINA_FALSE, 7);
 
-   _card_new(ui.forecast_body, _("Next 24 hours"), &section);
+   ui.hourly_card = _card_new(layout, _("Next 24 hours"), &section);
    _plain_add(section, _separator_add(section));
    _plain_add(section, _label_add(section, _("Next 24 hours"), true));
    ui.hourly = _strip_add(section);
-   _card_new(ui.forecast_body, _("Daily outlook"), &section);
+   ui.daily_card = _card_new(layout, _("Daily outlook"), &section);
    _plain_add(section, _separator_add(section));
    _plain_add(section, _label_add(section, _("Daily outlook"), true));
    ui.outlook = _strip_add(section);
@@ -1057,6 +1120,7 @@ elements_ui_show(void)
              ui.preferences.theme == ELEMENTS_THEME_CLARITY ? 720 : 620);
    evas_object_resize(ui.win, (Evas_Coord) lround(fmin(INT_MAX, width * scale)),
                       (Evas_Coord) lround(fmin(INT_MAX, height * scale)));
+   _wide_update(ui.win);
    evas_object_event_callback_add(ui.win, EVAS_CALLBACK_RESIZE, _window_resized, NULL);
    evas_object_show(ui.win);
    _update(NULL, NULL, NULL);
