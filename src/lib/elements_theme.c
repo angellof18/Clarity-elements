@@ -155,6 +155,7 @@ static const struct
    [ELEMENTS_THEME_ATELIER] = { N_("Atelier"), "atelier" },
    [ELEMENTS_THEME_CRAZY_LAB] = { N_("Crazy Lab"), "crazy_lab" },
    [ELEMENTS_THEME_OBSERVATORY] = { N_("Observatory"), "observatory" },
+   [ELEMENTS_THEME_CLARITY] = { N_("Clarity"), "clarity" },
 };
 
 const char *
@@ -164,10 +165,16 @@ elements_theme_name_get(Elements_Theme theme)
    return _(themes[theme].name);
 }
 
+bool
+elements_theme_native(Elements_Theme theme)
+{
+   return theme == ELEMENTS_THEME_DEFAULT || theme == ELEMENTS_THEME_CLARITY;
+}
+
 static bool
 _archive_has_theme(Elements_Theme theme, const char *path)
 {
-   return edje_file_group_exists(path, theme == ELEMENTS_THEME_DEFAULT ?
+   return edje_file_group_exists(path, elements_theme_native(theme) ?
                                  "elements/icon/app" : ELEMENTS_WINDOW_GROUP);
 }
 
@@ -220,10 +227,11 @@ elements_theme_swatch_add(Evas_Object *parent, Elements_Theme theme)
    char path[PATH_MAX];
    int size = ELM_SCALE_SIZE(10);
 
-   if (theme != ELEMENTS_THEME_DEFAULT && _archive_get(theme, path, sizeof(path)) &&
+   if (!elements_theme_native(theme) && _archive_get(theme, path, sizeof(path)) &&
        _palette_read(path, palette))
      color = palette[theme == ELEMENTS_THEME_ATELIER ? ELEMENTS_ALTERNATE : ELEMENTS_ACCENT];
 
+   if (theme == ELEMENTS_THEME_CLARITY) color = (Elements_Color) { 74, 144, 226, 255 };
    Evas_Object *swatch = evas_object_rectangle_add(evas_object_evas_get(parent));
    evas_object_color_set(swatch, color.r, color.g, color.b, color.a);
    evas_object_size_hint_min_set(swatch, size, size);
@@ -278,16 +286,94 @@ _palette_restore(const Elements_Theme_View *view)
    edje_color_class_apply();
 }
 
+/* CLARITY-THEME: colours of the cards come from the desktop palette (read from a private
+ * Elementary theme object, so the probe never sees our own overrides). */
+static void
+_clarity_colors_set(const Elements_Theme_View *view)
+{
+   static const char *const names[] = { "/bg/normal/entry", ":fg", ":selected" };
+   int rgb[3][3] = { { 0x1c, 0x26, 0x3a }, { 0xe0, 0xe9, 0xf8 }, { 0x7b, 0xb1, 0xff } };
+
+   if (view && view->win)
+     {
+        Elm_Theme *probe = elm_theme_new();
+        Evas_Object *layout, *edje = NULL;
+
+        elm_theme_set(probe, elm_theme_get(NULL));
+        layout = elm_layout_add(view->win);
+        elm_object_theme_set(layout, probe);
+        if (elm_layout_theme_set(layout, "button", "base", "default"))
+          edje = elm_layout_edje_get(layout);
+        for (size_t i = 0; i < EINA_C_ARRAY_LENGTH(names); i++)
+          {
+             int c[12];
+
+             if (edje && edje_object_color_class_get(edje, names[i], &c[0], &c[1], &c[2], &c[3],
+                                                     &c[4], &c[5], &c[6], &c[7],
+                                                     &c[8], &c[9], &c[10], &c[11]))
+               {
+                  rgb[i][0] = c[0];
+                  rgb[i][1] = c[1];
+                  rgb[i][2] = c[2];
+               }
+          }
+        evas_object_del(layout);
+        elm_theme_free(probe);
+     }
+   edje_color_class_set("elements.card", rgb[0][0], rgb[0][1], rgb[0][2], 235,
+                        255, 255, 255, 255, 255, 255, 255, 255);
+   edje_color_class_set("elements.card.line", rgb[1][0], rgb[1][1], rgb[1][2], 46,
+                        255, 255, 255, 255, 255, 255, 255, 255);
+   edje_color_class_set("elements.card.title", rgb[2][0], rgb[2][1], rgb[2][2], 255,
+                        255, 255, 255, 255, 255, 255, 255, 255);
+   edje_color_class_apply();
+}
+
+static void
+_clarity_colors_clear(void)
+{
+   edje_color_class_del("elements.card");
+   edje_color_class_del("elements.card.line");
+   edje_color_class_del("elements.card.title");
+   edje_color_class_apply();
+}
+
+Evas_Object *
+elements_theme_card_add(Evas_Object *parent, bool titled)
+{
+   static char path[4096];
+   Evas_Object *card;
+
+   if (!*path && !_archive_get(ELEMENTS_THEME_CLARITY, path, sizeof(path)))
+     {
+        path[0] = '\0';
+        return NULL;
+     }
+   card = elm_layout_add(parent);
+   if (!card) return NULL;
+   if (!elm_layout_file_set(card, path, titled ? "elements/card/titled" : "elements/card"))
+     {
+        evas_object_del(card);
+        return NULL;
+     }
+   evas_object_size_hint_weight_set(card, EVAS_HINT_EXPAND, 0);
+   evas_object_size_hint_align_set(card, EVAS_HINT_FILL, 0);
+   evas_object_show(card);
+   return card;
+}
+
 static Eina_Bool
 _desktop_config_changed(void *data, int type EINA_UNUSED, void *event EINA_UNUSED)
 {
    Elements_Theme_View *view = data;
 
-   if (view->theme != ELEMENTS_THEME_DEFAULT)
+   if (view->frame)
      {
         _palette_capture(view);
         _palette_apply(view);
      }
+   else if (view->theme == ELEMENTS_THEME_CLARITY)
+     _clarity_colors_set(view);
    return ECORE_CALLBACK_PASS_ON;
 }
 
@@ -320,7 +406,7 @@ elements_theme_button_set(const Elements_Theme_View *view, Evas_Object *button,
 {
    const char *style = "default";
 
-   if (view && view->theme != ELEMENTS_THEME_DEFAULT)
+   if (view && !elements_theme_native(view->theme))
      style = button == view->menu_button ? "elements/window-control" : "elements/control";
    elm_object_style_set(button, style);
    elements_theme_icon_set(view, image, name);
@@ -341,7 +427,7 @@ elements_theme_entry_set(const Elements_Theme_View *view, Evas_Object *entry, co
 {
    if (evas_object_data_del(entry, "elements.entry-style"))
      elm_entry_text_style_user_pop(entry);
-   if (!view || view->theme == ELEMENTS_THEME_DEFAULT)
+   if (!view || elements_theme_native(view->theme))
      {
         elm_object_part_text_set(entry, "guide", guide);
         return;
@@ -392,10 +478,11 @@ elements_theme_apply(Elements_Theme_View *view, Elements_Theme theme)
    Evas_Object *frame = NULL;
    char path[sizeof(view->path)] = "";
    Elements_Color palette[ELEMENTS_PALETTE_COUNT];
+   bool had_frame = false;
 
    if (!view || (unsigned int) theme >= ELEMENTS_THEME_COUNT) return false;
    if (theme == view->theme) return true;
-   if (theme != ELEMENTS_THEME_DEFAULT)
+   if (!elements_theme_native(theme))
      {
         if (!_archive_get(theme, path, sizeof(path)) || !_palette_read(path, palette)) return false;
         frame = elements_window_frame_new(view->win, path, false);
@@ -404,12 +491,13 @@ elements_theme_apply(Elements_Theme_View *view, Elements_Theme theme)
         elements_window_controls_add(frame, view->win, path, false);
      }
 
-   if (view->frame)
+   had_frame = view->frame != NULL;
+   if (had_frame)
      {
         elements_window_frame_detach(view->win, view->frame);
         elm_theme_overlay_del(NULL, view->path);
      }
-   else
+   else if (frame)
      {
         _palette_capture(view);
         elm_box_unpack(view->header, view->menu_button);
@@ -426,7 +514,7 @@ elements_theme_apply(Elements_Theme_View *view, Elements_Theme theme)
         evas_object_hide(view->background);
         elements_window_frame_attach(view->win, frame, view->root, view->menu_button);
      }
-   else
+   else if (had_frame)
      {
         _palette_restore(view);
         elements_window_native_restore(view->win);
@@ -435,6 +523,7 @@ elements_theme_apply(Elements_Theme_View *view, Elements_Theme theme)
         elm_win_resize_object_add(view->win, view->root);
         evas_object_show(view->root);
      }
+   if (theme == ELEMENTS_THEME_CLARITY) _clarity_colors_set(view);
    evas_object_show(view->menu_button);
    return true;
 }
@@ -449,10 +538,11 @@ elements_theme_view_free(Elements_Theme_View *view)
         evas_object_event_callback_del_full(view->win, EVAS_CALLBACK_DEL,
                                             _theme_window_deleted, view);
      }
-   if (view->theme != ELEMENTS_THEME_DEFAULT)
+   if (view->frame)
      {
         elm_theme_overlay_del(NULL, view->path);
         _palette_restore(view);
      }
+   _clarity_colors_clear();
    free(view);
 }

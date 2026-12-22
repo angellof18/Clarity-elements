@@ -3,10 +3,12 @@ elements_icon_assets = files('common/elements_icons.edc') + elements_icon_source
 elements_chrome_assets = files('common/elements_theme.edc', 'common/elements_window_shadow.png',
                               'common/elements_control_shape.svg', 'common/elements_scroller.edc')
 
-foreach theme : ['default', 'observatory', 'midnight', 'atelier', 'crazy_lab']
+foreach theme : ['default', 'observatory', 'midnight', 'atelier', 'crazy_lab', 'clarity']
   name = 'elements_' + theme
   assets = elements_icon_assets
-  if theme != 'default'
+  if theme == 'clarity'
+    assets += files(theme / 'elements_card.svg', theme / 'elements_card_line.svg')
+  elif theme != 'default'
     assets += elements_chrome_assets
     foreach piece : ['chassis'] + elements_weather_icons
       assets += files(theme / ('elements_' + piece + '.svg'))

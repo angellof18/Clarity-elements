@@ -76,7 +76,7 @@ _about_requested(void *data, Evas_Object *obj EINA_UNUSED, void *event EINA_UNUS
 static void
 _controls_sync(Elements_Settings *settings)
 {
-   bool themed = settings->preferences->theme != ELEMENTS_THEME_DEFAULT;
+   bool themed = !elements_theme_native(settings->preferences->theme);
 
    elm_radio_value_set(settings->themes, settings->preferences->theme);
    elm_radio_value_set(settings->units, settings->preferences->units);
@@ -229,8 +229,8 @@ elements_settings_show(Elements_Settings *settings)
 {
    static const Elements_Theme themes[] =
    {
-      ELEMENTS_THEME_DEFAULT, ELEMENTS_THEME_OBSERVATORY, ELEMENTS_THEME_MIDNIGHT,
-      ELEMENTS_THEME_ATELIER, ELEMENTS_THEME_CRAZY_LAB
+      ELEMENTS_THEME_DEFAULT, ELEMENTS_THEME_CLARITY, ELEMENTS_THEME_OBSERVATORY,
+      ELEMENTS_THEME_MIDNIGHT, ELEMENTS_THEME_ATELIER, ELEMENTS_THEME_CRAZY_LAB
    };
    Evas_Object *box, *table, *footer, *button;
 

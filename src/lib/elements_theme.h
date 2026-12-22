@@ -11,6 +11,7 @@ typedef enum
    ELEMENTS_THEME_ATELIER,
    ELEMENTS_THEME_OBSERVATORY,
    ELEMENTS_THEME_CRAZY_LAB,
+   ELEMENTS_THEME_CLARITY,
    ELEMENTS_THEME_COUNT
 } Elements_Theme;
 
@@ -31,5 +32,9 @@ void elements_theme_button_set(const Elements_Theme_View *view, Evas_Object *but
 Evas_Object *elements_theme_spinner_add(Evas_Object *parent);
 void elements_theme_entry_set(const Elements_Theme_View *view, Evas_Object *entry,
                               const char *guide);
+/* Themes that use the desktop's own window decorations and widgets (Default, Clarity). */
+bool elements_theme_native(Elements_Theme theme);
+/* Rounded card from the Clarity theme file; NULL if it is not installed. */
+Evas_Object *elements_theme_card_add(Evas_Object *parent, bool titled);
 
 #endif
