@@ -65,6 +65,9 @@ typedef struct
    Evas_Object *outlook_table;
    Evas_Object *cards[4];
    Evas_Object *plain[6];
+   Evas_Object *plain_box[6];
+   Evas_Object *outlook_box;
+   bool plain_shown;
    unsigned int card_count;
    unsigned int plain_count;
    Elements_Current_View current;
@@ -304,11 +307,34 @@ _card_new(Evas_Object *parent, const char *title, Evas_Object **inner)
 }
 
 static Evas_Object *
-_plain_add(Evas_Object *object)
+_plain_add(Evas_Object *box, Evas_Object *object)
 {
    if (object && ui.plain_count < EINA_C_ARRAY_LENGTH(ui.plain))
-     ui.plain[ui.plain_count++] = object;
+     {
+        ui.plain_box[ui.plain_count] = box;
+        ui.plain[ui.plain_count++] = object;
+        ui.plain_shown = true;
+     }
    return object;
+}
+
+/* Hidden children still take room in a box, so swap them out instead of hiding them. */
+static void
+_outlook_swap(Evas_Object *out, Evas_Object *in)
+{
+   if (!ui.outlook_box) return;
+   if (evas_object_data_get(out, "elements.packed"))
+     {
+        elm_box_unpack(ui.outlook_box, out);
+        evas_object_hide(out);
+        evas_object_data_del(out, "elements.packed");
+     }
+   if (!evas_object_data_get(in, "elements.packed"))
+     {
+        elm_box_pack_end(ui.outlook_box, in);
+        evas_object_show(in);
+        evas_object_data_set(in, "elements.packed", in);
+     }
 }
 
 static void
@@ -319,21 +345,26 @@ _style_sync(void)
    for (unsigned int i = 0; i < ui.card_count; i++)
      elm_layout_signal_emit(ui.cards[i], cards ? "elements,card,on" : "elements,card,off",
                             "elements");
-   for (unsigned int i = 0; i < ui.plain_count; i++)
+   if (cards && ui.plain_shown)
      {
-        if (cards) evas_object_hide(ui.plain[i]);
-        else evas_object_show(ui.plain[i]);
+        for (unsigned int i = 0; i < ui.plain_count; i++)
+          {
+             elm_box_unpack(ui.plain_box[i], ui.plain[i]);
+             evas_object_hide(ui.plain[i]);
+          }
+        ui.plain_shown = false;
      }
-   if (cards)
+   else if (!cards && !ui.plain_shown)
      {
-        evas_object_hide(ui.outlook_scroll);
-        evas_object_show(ui.outlook_table);
+        for (unsigned int i = ui.plain_count; i-- > 0;)
+          {
+             elm_box_pack_start(ui.plain_box[i], ui.plain[i]);
+             evas_object_show(ui.plain[i]);
+          }
+        ui.plain_shown = true;
      }
-   else
-     {
-        evas_object_hide(ui.outlook_table);
-        evas_object_show(ui.outlook_scroll);
-     }
+   if (cards) _outlook_swap(ui.outlook_scroll, ui.outlook_table);
+   else _outlook_swap(ui.outlook_table, ui.outlook_scroll);
 }
 
 static void
@@ -994,18 +1025,21 @@ elements_ui_show(void)
    ui.forecast_body = _box_add(layout, EINA_FALSE, 7);
 
    _card_new(ui.forecast_body, _("Next 24 hours"), &section);
-   _plain_add(_separator_add(section));
-   _plain_add(_label_add(section, _("Next 24 hours"), true));
+   _plain_add(section, _separator_add(section));
+   _plain_add(section, _label_add(section, _("Next 24 hours"), true));
    ui.hourly = _strip_add(section);
    _card_new(ui.forecast_body, _("Daily outlook"), &section);
-   _plain_add(_separator_add(section));
-   _plain_add(_label_add(section, _("Daily outlook"), true));
+   _plain_add(section, _separator_add(section));
+   _plain_add(section, _label_add(section, _("Daily outlook"), true));
    ui.outlook = _strip_add(section);
    ui.outlook_scroll = evas_object_data_get(ui.outlook, "elements.scroll");
    ui.outlook_table = elm_table_add(section);
    evas_object_size_hint_weight_set(ui.outlook_table, EVAS_HINT_EXPAND, 0);
    evas_object_size_hint_align_set(ui.outlook_table, EVAS_HINT_FILL, 0.0);
    _pack(section, ui.outlook_table);
+   ui.outlook_box = section;
+   evas_object_data_set(ui.outlook_scroll, "elements.packed", ui.outlook_scroll);
+   evas_object_data_set(ui.outlook_table, "elements.packed", ui.outlook_table);
 
    ui.settings = elements_settings_new(ui.win, &ui.preferences, _preferences_changed,
                                       _about_show);
