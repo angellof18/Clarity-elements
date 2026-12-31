@@ -344,6 +344,69 @@ _outlook_swap(Evas_Object *out, Evas_Object *in)
 /* Dashboard layout. Narrow window: one column. Wide window (Clarity cards only): the current
  * conditions and the daily outlook side by side, the hourly strip across the bottom. Hidden
  * children keep their cell, so everything is unpacked and packed again when the layout changes. */
+/* ELGRAPH: en modo ancho la tira de horas (y su grafica) crece con el espacio libre. */
+static void
+_hourly_layout_update(bool wide)
+{
+   static double saved[2][4];
+   static bool have;
+   Evas_Object *scroll, *box, *obj[2];
+
+   if (!ui.hourly || !ui.hourly_card) return;
+   scroll = evas_object_data_get(ui.hourly, "elements.scroll");
+   if (!scroll) return;
+   box = elm_object_parent_widget_get(scroll);
+   obj[0] = ui.hourly_card;
+   obj[1] = box;
+   if (!have)
+     {
+        for (int i = 0; i < 2; i++)
+          if (obj[i])
+            {
+               evas_object_size_hint_weight_get(obj[i], &saved[i][0], &saved[i][1]);
+               evas_object_size_hint_align_get(obj[i], &saved[i][2], &saved[i][3]);
+            }
+        have = true;
+     }
+   for (int i = 0; i < 2; i++)
+     {
+        if (!obj[i]) continue;
+        if (wide)
+          {
+             evas_object_size_hint_weight_set(obj[i], EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+             evas_object_size_hint_align_set(obj[i], EVAS_HINT_FILL, EVAS_HINT_FILL);
+          }
+        else
+          {
+             evas_object_size_hint_weight_set(obj[i], EVAS_HINT_EXPAND, 0.0); /* ELGRAPH3 */
+             evas_object_size_hint_align_set(obj[i], EVAS_HINT_FILL, 0.0);
+          }
+     }
+   evas_object_size_hint_weight_set(scroll, EVAS_HINT_EXPAND, wide ? EVAS_HINT_EXPAND : 0);
+   evas_object_size_hint_align_set(scroll, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.5);
+   evas_object_size_hint_weight_set(ui.hourly, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_size_hint_align_set(ui.hourly, EVAS_HINT_FILL, EVAS_HINT_FILL);
+   /* ELGRAPH2: la tabla del dashboard rellena el alto; la fila de arriba no crece */
+   if (ui.dashboard_body)
+     {
+        static double top[2][2];
+        static bool top_saved;
+        Evas_Object *rows[2] = { ui.now_slot, ui.daily_card };
+
+        if (!top_saved)
+          {
+             for (int i = 0; i < 2; i++)
+               if (rows[i]) evas_object_size_hint_weight_get(rows[i], &top[i][0], &top[i][1]);
+             top_saved = true;
+          }
+        for (int i = 0; i < 2; i++)
+          if (rows[i])
+            evas_object_size_hint_weight_set(rows[i], EVAS_HINT_EXPAND, 0.0); /* ELGRAPH3 */
+        evas_object_size_hint_weight_set(ui.dashboard_body, EVAS_HINT_EXPAND, wide ? EVAS_HINT_EXPAND : 0);
+        evas_object_size_hint_align_set(ui.dashboard_body, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.0);
+     }
+}
+
 static void
 _table_put(Evas_Object *table, Evas_Object *object, int column, int row, int span)
 {
@@ -371,6 +434,7 @@ _dashboard_arrange(void)
    for (size_t i = 0; i < EINA_C_ARRAY_LENGTH(all); i++) evas_object_hide(all[i]);
    evas_object_size_hint_align_set(ui.now_slot, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.0);
    evas_object_size_hint_align_set(ui.daily_card, EVAS_HINT_FILL, wide ? EVAS_HINT_FILL : 0.0);
+   _hourly_layout_update(wide); /* ELGRAPH */
    _table_put(table, ui.now_slot, 0, 0, 1);
    if (ui.body_shown)
      {
@@ -441,6 +505,156 @@ _current_add(Evas_Object *layout)
    ui.metrics = _label_add(layout, "", false);
 }
 
+/* ELGRAPH: curva de temperatura de "Proximas 24 horas". Cada columna dibuja su tramo de una
+ * Bezier cuadratica que pasa por su punto y empalma con las vecinas en el punto medio. */
+typedef struct
+{
+   double prev, cur, next, tmin, tmax;
+} Hour_Graph;
+
+static double _graph_temp[ELEMENTS_FORECAST_HOURS];
+static size_t _graph_count, _graph_index;
+static double _graph_min, _graph_max;
+
+static void
+_graph_data_set(const Elements_Forecast *forecast)
+{
+   _graph_count = forecast->hour_count < ELEMENTS_FORECAST_HOURS ? forecast->hour_count
+                                                                 : ELEMENTS_FORECAST_HOURS;
+   _graph_index = 0;
+   _graph_min = INFINITY;
+   _graph_max = -INFINITY;
+   for (size_t i = 0; i < _graph_count; i++)
+     {
+        double t = (double) forecast->hours[i].temperature;
+
+        _graph_temp[i] = t;
+        if (!isfinite(t)) continue;
+        if (t < _graph_min) _graph_min = t;
+        if (t > _graph_max) _graph_max = t;
+     }
+}
+
+static void
+_graph_color_get(int rgb[3])
+{
+   static const char *const names[] = { "elements.card.title", ":selected" };
+   int c[12];
+
+   rgb[0] = 74; rgb[1] = 144; rgb[2] = 226;
+   for (size_t i = 0; i < EINA_C_ARRAY_LENGTH(names); i++)
+     if (edje_color_class_get(names[i], &c[0], &c[1], &c[2], &c[3], &c[4], &c[5], &c[6], &c[7],
+                              &c[8], &c[9], &c[10], &c[11]))
+       {
+          rgb[0] = c[0]; rgb[1] = c[1]; rgb[2] = c[2];
+          return;
+       }
+}
+
+static double
+_graph_clamp(double v)
+{
+   return v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+}
+
+static void
+_graph_draw(void *data EINA_UNUSED, Evas *e EINA_UNUSED, Evas_Object *img, void *info EINA_UNUSED)
+{
+   Hour_Graph *g = evas_object_data_get(img, "elements.graph");
+   double scale = elm_config_scale_get();
+   int w, h, rgb[3];
+   unsigned int *px;
+
+   evas_object_geometry_get(img, NULL, NULL, &w, &h);
+   if (!g || w < 4 || h < 4) return;
+   evas_object_image_size_set(img, w, h);
+   px = evas_object_image_data_get(img, EINA_TRUE);
+   if (!px) return;
+   memset(px, 0, (size_t) w * (size_t) h * 4);
+
+   if (isfinite(g->cur) && isfinite(g->tmin) && isfinite(g->tmax))
+     {
+        double pad = 8.0 * scale, range = g->tmax - g->tmin;
+        double pt = isfinite(g->prev) ? (g->prev + g->cur) / 2.0 : g->cur;
+        double nt = isfinite(g->next) ? (g->next + g->cur) / 2.0 : g->cur;
+        double ct = g->cur; /* punto de control: sin rebases entre horas */
+        double y0, yc, y1, span, half = 1.1 * scale;
+
+        if (pad > h / 4.0) pad = h / 4.0;
+        span = h - 2.0 * pad;
+#define GY(T) (range < 0.01 ? h / 2.0 : pad + (g->tmax - (T)) / range * span)
+        y0 = GY(pt);
+        yc = GY(ct);
+        y1 = GY(nt);
+#undef GY
+        _graph_color_get(rgb);
+        for (int x = 0; x < w; x++)
+          {
+             double t = (x + 0.5) / w, u = 1.0 - t;
+             double yt = u * u * y0 + 2.0 * u * t * yc + t * t * y1;
+             double slope = (2.0 * u * (yc - y0) + 2.0 * t * (y1 - yc)) / w;
+             double cosine = 1.0 / sqrt(1.0 + slope * slope);
+
+             for (int y = 0; y < h; y++)
+               {
+                  double cy = y + 0.5, d = (cy - yt) * cosine;
+                  double line = _graph_clamp(half + 0.5 - fabs(d));
+                  double fill = 0.0, a;
+                  unsigned int A;
+
+                  if (cy > yt)
+                    {
+                       double frac = (cy - yt) / (h - yt > 1.0 ? h - yt : 1.0);
+
+                       fill = _graph_clamp(cy - yt + 0.5) * (0.36 - 0.32 * frac);
+                    }
+                  a = line + fill * (1.0 - line);
+                  if (a <= 0.0) continue;
+                  A = (unsigned int) (a * 255.0 + 0.5);
+                  px[y * w + x] = (A << 24) | ((unsigned int) (rgb[0] * a + 0.5) << 16) |
+                                  ((unsigned int) (rgb[1] * a + 0.5) << 8) |
+                                  (unsigned int) (rgb[2] * a + 0.5);
+               }
+          }
+     }
+   evas_object_image_data_set(img, px);
+   evas_object_image_data_update_add(img, 0, 0, w, h);
+}
+
+static void
+_graph_free(void *data, Evas *e EINA_UNUSED, Evas_Object *obj EINA_UNUSED, void *info EINA_UNUSED)
+{
+   free(data);
+}
+
+static void
+_graph_add(Evas_Object *column, size_t index)
+{
+   Evas_Object *img = evas_object_image_filled_add(evas_object_evas_get(column));
+   Hour_Graph *g = calloc(1, sizeof(*g));
+   double scale = elm_config_scale_get();
+
+   if (!img || !g)
+     {
+        free(g);
+        if (img) evas_object_del(img);
+        return;
+     }
+   g->cur = index < _graph_count ? _graph_temp[index] : NAN;
+   g->prev = index > 0 && index - 1 < _graph_count ? _graph_temp[index - 1] : NAN;
+   g->next = index + 1 < _graph_count ? _graph_temp[index + 1] : NAN;
+   g->tmin = _graph_min;
+   g->tmax = _graph_max;
+   evas_object_image_alpha_set(img, EINA_TRUE);
+   evas_object_data_set(img, "elements.graph", g);
+   evas_object_size_hint_min_set(img, (int) (56 * scale), (int) (64 * scale));
+   evas_object_event_callback_add(img, EVAS_CALLBACK_RESIZE, _graph_draw, NULL);
+   evas_object_event_callback_add(img, EVAS_CALLBACK_FREE, _graph_free, g);
+   _pack(column, img);
+   evas_object_size_hint_weight_set(img, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND);
+   evas_object_size_hint_align_set(img, EVAS_HINT_FILL, EVAS_HINT_FILL);
+}
+
 static void
 _hour_add(const Elements_Conditions *conditions, int *previous_day)
 {
@@ -456,11 +670,14 @@ _hour_add(const Elements_Conditions *conditions, int *previous_day)
    *previous_day = day;
    _label_add(card, hour ? hour : "", false);
    _weather_icon_add(card, conditions->night ? style->night_icon : style->icon, 32);
+   _graph_add(card, _graph_index++); /* ELGRAPH */
    _temperature_text_get(temperature, sizeof(temperature), conditions->temperature);
    _label_add(card, temperature, false);
    snprintf(tooltip, sizeof(tooltip), "%s · %s", date ? date : "", _weather_label_get(conditions));
    elm_object_tooltip_text_set(card, tooltip);
    _pack(ui.hourly, card);
+   evas_object_size_hint_weight_set(card, EVAS_HINT_EXPAND, EVAS_HINT_EXPAND); /* ELGRAPH */
+   evas_object_size_hint_align_set(card, EVAS_HINT_FILL, EVAS_HINT_FILL);
    free(hour);
    free(date);
 }
@@ -569,6 +786,7 @@ _forecast_show(const Elements_Forecast *forecast)
    _label_set(ui.metrics, metrics, false);
 
    elm_box_clear(ui.hourly);
+   _graph_data_set(forecast); /* ELGRAPH */
    for (size_t i = 0; i < forecast->hour_count; i++)
      _hour_add(&forecast->hours[i], &previous_day);
    if (!forecast->hour_count) _label_add(ui.hourly, _("No hourly forecast available"), false);
@@ -1093,6 +1311,8 @@ elements_ui_show(void)
    _plain_add(section, _separator_add(section));
    _plain_add(section, _label_add(section, _("Next 24 hours"), true));
    ui.hourly = _strip_add(section);
+   elm_box_padding_set(ui.hourly, 0, 0); /* ELGRAPH: la curva empalma entre columnas */
+   _hourly_layout_update(ui.wide && _card_mode());
    ui.daily_card = _card_new(layout, _("Daily outlook"), &section);
    _plain_add(section, _separator_add(section));
    _plain_add(section, _label_add(section, _("Daily outlook"), true));
