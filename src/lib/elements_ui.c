@@ -396,7 +396,9 @@ _style_sync(void)
    bool cards = _card_mode();
 
    for (unsigned int i = 0; i < ui.card_count; i++)
-     elm_layout_signal_emit(ui.cards[i], cards ? "elements,card,on" : "elements,card,off",
+     elm_layout_signal_emit(ui.cards[i],
+                            !cards ? "elements,card,off"
+                                   : (ui.cards[i] == ui.daily_card ? "elements,card,on" : "elements,card,flat"), /* ELFLAT */
                             "elements");
    if (cards && ui.plain_shown)
      {

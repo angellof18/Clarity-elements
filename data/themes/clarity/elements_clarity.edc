@@ -79,6 +79,13 @@ collections {
          program { signal: "elements,card,on"; source: "elements";
             action: STATE_SET "on" 0.0;
             target: "panel"; target: "line";  target: "elements.content"; }
+         /* ELFLAT: sin panel ni contorno, pero con titulo y espaciado de card */
+         program { signal: "elements,card,flat"; source: "elements";
+            action: STATE_SET "default" 0.0;
+            target: "panel"; target: "line"; }
+         program { signal: "elements,card,flat"; source: "elements";
+            action: STATE_SET "on" 0.0;
+             target: "elements.content"; }
          program { signal: "elements,card,off"; source: "elements";
             action: STATE_SET "default" 0.0;
             target: "panel"; target: "line";  target: "elements.content"; }
@@ -120,6 +127,13 @@ collections {
          program { signal: "elements,card,on"; source: "elements";
             action: STATE_SET "on" 0.0;
             target: "panel"; target: "line"; target: "elements.title"; target: "elements.content"; }
+         /* ELFLAT: sin panel ni contorno, pero con titulo y espaciado de card */
+         program { signal: "elements,card,flat"; source: "elements";
+            action: STATE_SET "default" 0.0;
+            target: "panel"; target: "line"; }
+         program { signal: "elements,card,flat"; source: "elements";
+            action: STATE_SET "on" 0.0;
+            target: "elements.title"; target: "elements.content"; }
          program { signal: "elements,card,off"; source: "elements";
             action: STATE_SET "default" 0.0;
             target: "panel"; target: "line"; target: "elements.title"; target: "elements.content"; }
