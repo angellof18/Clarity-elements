@@ -143,16 +143,16 @@ msgid "Default Elementary"
 msgstr "Elementary predeterminado"
 
 msgid "Midnight"
-msgstr "Medianoche"
+msgstr "Midnight"
 
 msgid "Atelier"
 msgstr "Atelier"
 
 msgid "Crazy Lab"
-msgstr "Laboratorio loco"
+msgstr "Crazy Lab"
 
 msgid "Observatory"
-msgstr "Observatorio"
+msgstr "Observatory"
 
 msgid "Clarity"
 msgstr "Clarity"
